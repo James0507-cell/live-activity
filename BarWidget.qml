@@ -393,6 +393,16 @@ BarWidget {
       : Style.normalFillFor(root.fgCol, Commons.Color.accent)
     borderSpec: Border.controlSpec("normal", root.fgCol, Commons.Color.accent)
 
+    // Track-label measurement (see the label Text below): TextMetrics
+    // reports the full text width independent of elide/width, unlike
+    // Text.implicitWidth which collapses to the current width.
+    TextMetrics {
+      id: labelMetrics
+      font.family: root.fontFam
+      font.pixelSize: Style.font.body
+      text: ActivityModel.trackLabel(root.media)
+    }
+
     Row {
       id: pillRow
       anchors.centerIn: parent
@@ -454,7 +464,7 @@ BarWidget {
       Text {
         anchors.verticalCenter: parent.verticalCenter
         visible: root.showTrackLabel && root.mediaVisible
-        width: visible ? Math.min(Style.space(170), implicitWidth) : 0
+        width: visible ? Math.min(Style.space(170), labelMetrics.width) : 0
         clip: true
         textFormat: Text.PlainText
         text: ActivityModel.trackLabel(root.media)
