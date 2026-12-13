@@ -204,13 +204,20 @@ function siteLabelForHostname(hostname) {
 
 function browserKindOfSource(source) {
   if (!source) return ""
-  var identity = String(source.iconName || "").toLowerCase() + " "
+  // Icon name first: Chrome's MPRIS bus name also contains
+  // "chromium" (org.mpris.MediaPlayer2.chromium.instance…), so the
+  // key must never outrank the distinguishing icon/label.
+  var icon = sanitizeText(source.iconName, 80).toLowerCase()
+  if (icon === "google-chrome" || icon === "chrome") return "google-chrome"
+  if (icon === "chromium") return "chromium"
+  var identity = icon + " "
     + String(source.appLabel || "").toLowerCase() + " "
     + String(source.key || "").toLowerCase()
   if (identity.indexOf("brave") !== -1) return "brave"
   if (identity.indexOf("edge") !== -1) return "edge"
   if (identity.indexOf("vivaldi") !== -1) return "vivaldi"
   if (identity.indexOf("opera") !== -1) return "opera"
+  if (identity.indexOf("google-chrome") !== -1 || identity.indexOf("google chrome") !== -1) return "google-chrome"
   if (identity.indexOf("chromium") !== -1) return "chromium"
   if (identity.indexOf("chrome") !== -1) return "google-chrome"
   return ""

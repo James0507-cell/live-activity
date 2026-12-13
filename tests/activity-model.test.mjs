@@ -185,6 +185,16 @@ test("buildDisplayPlayers replaces only the matching browser's source", () => {
     ["f1", "tab:1"])
   assert.equal(M.browserKindOfSource(chrome), "google-chrome")
   assert.equal(M.browserKindOfSource(chromium), "chromium")
+  // Regression: Chrome's bus name contains "chromium" — the icon
+  // name must win or Chrome's source is misclassified and duplicated.
+  assert.equal(M.browserKindOfSource({
+    appLabel: "Chrome", iconName: "google-chrome",
+    key: "org.mpris.MediaPlayer2.chromium.instance83976"
+  }), "google-chrome")
+  assert.deepEqual(M.buildDisplayPlayers([{
+    key: "org.mpris.MediaPlayer2.chromium.instance83976",
+    appLabel: "Chrome", iconName: "google-chrome", title: "Aggregated Title"
+  }], chromeTabs).map(p => p.key), ["tab:1"])
   assert.equal(M.browserKindOfSource(firefox), "")
   assert.equal(M.browserKindOfSource({ appLabel: "Brave", iconName: "brave-browser" }), "brave")
 })
