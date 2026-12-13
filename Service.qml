@@ -463,6 +463,35 @@ Item {
   // snapshots above read labels or mute state from.
   readonly property var trackedNodes: collectTrackedNodes()
 
+  // PipeWire playback stream nodes that could be the given player's
+  // audio output (for the sheet header's level-driven wave). Browser
+  // tabs match by browser kind (their streams share identical props,
+  // so this is the browser's whole stream group — the loudest live
+  // one drives the wave); desktop players match by application name.
+  property var _peakNodesCache: []
+
+  function playbackNodesForPlayer(snap) {
+    if (!snap) return []
+    var out = []
+    for (var i = 0; i < nodes.length; i++) {
+      if (ActivityModel.playbackNodeMatchesPlayer(nodes[i], snap)) out.push(nodes[i])
+    }
+    // Return the identical array instance when the candidate set is
+    // unchanged: BarWidget binds this as a Repeater model, and a fresh
+    // array identity every refresh would recreate the peak monitors
+    // before they can lock onto their streams (peak stuck at 0).
+    var cached = _peakNodesCache
+    if (cached.length === out.length) {
+      var same = true
+      for (var j = 0; j < out.length; j++) {
+        if (cached[j] !== out[j]) same = false
+      }
+      if (same) return cached
+    }
+    _peakNodesCache = out
+    return out
+  }
+
   function collectTrackedNodes() {
     var list = []
     function add(node) {
@@ -471,6 +500,7 @@ Item {
     add(defaultSource)
     for (var i = 0; i < nodes.length; i++) {
       if (ActivityModel.isMicCaptureStream(nodes[i])) add(nodes[i])
+      if (ActivityModel.isPlaybackStream(nodes[i])) add(nodes[i])
     }
     for (var j = 0; j < linkGroups.length; j++) {
       var group = linkGroups[j]
@@ -533,6 +563,30 @@ Item {
     })
   }
 
+  // Playback-stream identification dump (for matching MPRIS/tab
+  // players to PipeWire stream nodes for level metering).
+  function debugAudio() {
+    var out = []
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i]
+      if (!node || !node.isStream || !node.audio) continue
+      var p = ActivityModel.nodeProps(node)
+      out.push({
+        name: String(node.name || ""),
+        type: String(node.type || ""),
+        isSink: node.isSink === true,
+        description: String(node.description || ""),
+        appName: String(p["application.name"] || ""),
+        mediaName: String(p["media.name"] || ""),
+        mediaTitle: String(p["media.title"] || ""),
+        nodeNameProp: String(p["node.name"] || ""),
+        processId: String(p["application.process.id"] || ""),
+        muted: !!(node.audio && node.audio.muted)
+      })
+    }
+    return out
+  }
+
   function debugLinks() {
     var out = []
     for (var i = 0; i < linkGroups.length; i++) {
@@ -575,7 +629,8 @@ Item {
         firstKey: first ? first.key : null,
         selectType: typeof ActivityModel.selectActiveSourceKey,
         isArray: Array.isArray(root.sourcePlayers),
-        linkDebug: root.debugLinks()
+        linkDebug: root.debugLinks(),
+        audioDebug: root.debugAudio()
       })
     }
 

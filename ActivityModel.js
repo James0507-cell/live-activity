@@ -504,6 +504,59 @@ function appTrackingAllowed(snapshot, blockedRules, allowedRules) {
   return true
 }
 
+// --- playback stream matching (for real level metering) ----------------------
+// A PipeWire playback stream node is a stream sink (Quickshell types
+// stream outputs as sinks), optionally confirmed by its media class.
+// Matching a header player to its stream node: browser tabs match by
+// browser kind (all streams of one browser share identical props —
+// application name only — so within a browser the loudest live
+// stream is the approximation), desktop players by application name.
+
+function isPlaybackStream(node) {
+  if (!node || !node.isStream) return false
+  if (node.isSink === true) return true
+  var mediaClass = String(node.type || "")
+  return mediaClass.indexOf("Stream/Output/Audio") !== -1
+    || mediaClass.indexOf("AudioOutStream") !== -1
+    || mediaClass.indexOf("Output") !== -1
+}
+
+function streamBrowserKind(appName) {
+  var name = sanitizeText(appName, 80).toLowerCase()
+  if (name.indexOf("brave") !== -1) return "brave"
+  if (name.indexOf("edge") !== -1) return "edge"
+  if (name.indexOf("vivaldi") !== -1) return "vivaldi"
+  if (name.indexOf("opera") !== -1) return "opera"
+  if (name.indexOf("chromium") !== -1) return "chromium"
+  if (name.indexOf("chrome") !== -1) return "google-chrome"
+  return ""
+}
+
+function playbackNodeMatchesPlayer(node, player) {
+  if (!isPlaybackStream(node) || !player) return false
+  var appName = sanitizeText(nodeProps(node)["application.name"], 80).toLowerCase()
+  if (appName === "") return false
+  if (player.isTab === true) {
+    var tabKind = sanitizeText(player.browser, 32).toLowerCase()
+    if (tabKind !== "") return streamBrowserKind(appName) === tabKind
+    // Legacy tab without a browser kind: any Chromium-family stream.
+    return streamBrowserKind(appName) !== ""
+  }
+  var kind = browserKindOfSource(player)
+  if (kind !== "") return streamBrowserKind(appName) === kind
+  var labels = [
+    sanitizeText(player.appLabel, 80).toLowerCase(),
+    sanitizeText(player.iconName, 80).toLowerCase()
+  ]
+  for (var i = 0; i < labels.length; i++) {
+    var label = labels[i]
+    if (label === "") continue
+    if (appName === label || appName.indexOf(label) !== -1 || label.indexOf(appName) !== -1)
+      return true
+  }
+  return false
+}
+
 // --- PipeWire streams ----------------------------------------------------
 
 // A capture stream is a stream node that is not a sink. This mirrors the
@@ -595,6 +648,9 @@ if (typeof module !== "undefined") {
     appTrackingAllowed: appTrackingAllowed,
     instancePidFromKey: instancePidFromKey,
     pwaHostnameForWindowClass: pwaHostnameForWindowClass,
+    isPlaybackStream: isPlaybackStream,
+    streamBrowserKind: streamBrowserKind,
+    playbackNodeMatchesPlayer: playbackNodeMatchesPlayer,
     isMicCaptureStream: isMicCaptureStream,
     micStreamState: micStreamState,
     micEffectiveLive: micEffectiveLive,

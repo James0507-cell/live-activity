@@ -336,6 +336,28 @@ test("pwaHostnameForWindowClass and instancePidFromKey identify app windows", ()
   assert.equal(M.instancePidFromKey(""), 0)
 })
 
+test("playbackNodeMatchesPlayer aligns streams to players by browser kind / app name", () => {
+  const stream = (appName, over) => Object.assign({
+    isStream: true, isSink: true, type: "21", ready: true,
+    properties: { "application.name": appName }
+  }, over || {})
+  const chromeTab = { key: "tab:1", isTab: true, browser: "google-chrome", appLabel: "YouTube" }
+  const legacyTab = { key: "tab:2", isTab: true, appLabel: "YouTube" }
+  const spotifyPwa = { key: "org.mpris.MediaPlayer2.chromium.instance146420", appLabel: "Spotify", iconName: "chromium" }
+  const spotifyNative = { key: "org.mpris.MediaPlayer2.spotify", appLabel: "Spotify", iconName: "spotify" }
+  assert.equal(M.playbackNodeMatchesPlayer(stream("Google Chrome"), chromeTab), true)
+  assert.equal(M.playbackNodeMatchesPlayer(stream("Chromium"), chromeTab), false)
+  assert.equal(M.playbackNodeMatchesPlayer(stream("Chromium"), legacyTab), true)
+  assert.equal(M.playbackNodeMatchesPlayer(stream("Chromium"), spotifyPwa), true)
+  assert.equal(M.playbackNodeMatchesPlayer(stream("Spotify"), spotifyNative), true)
+  assert.equal(M.playbackNodeMatchesPlayer(stream("Google Chrome"), spotifyNative), false)
+  assert.equal(M.playbackNodeMatchesPlayer(stream("mpv"), { appLabel: "mpv", iconName: "mpv" }), true)
+  assert.equal(M.playbackNodeMatchesPlayer({ isStream: true, isSink: false, ready: true, properties: { "application.name": "Spotify" } }, spotifyNative), false)
+  assert.equal(M.streamBrowserKind("Google Chrome"), "google-chrome")
+  assert.equal(M.streamBrowserKind("Chromium"), "chromium")
+  assert.equal(M.streamBrowserKind("Firefox"), "")
+})
+
 test("rawStreamLabel prefers the application name property", () => {
   const node = {
     ready: true,

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "james0507.activity",
   "name": "Live Activity",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "James0507",
   "description": "Bar badge for playing media, live microphone/camera, and screen recording",
   "kinds": ["service", "bar-widget"],

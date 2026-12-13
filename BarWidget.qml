@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Services.Pipewire
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -629,11 +630,99 @@ BarWidget {
       anchors.fill: parent
       spacing: Style.space(12)
 
-      // Active player, in full.
-      Column {
+      // Active player, in full, over an animated sound-wave
+      // background: bars spanning the header width dance while it
+      // plays and settle to a low strip when paused (synced to play
+      // state, not measured levels — PipeWire exposes no per-stream
+      // level to QML). Hidden for call tabs.
+      Item {
         visible: root.mediaVisible
         width: parent.width
-        spacing: Style.space(8)
+        height: headerColumn.implicitHeight
+
+        Item {
+          id: waveBg
+          visible: !ActivityModel.isCallTab(root.media)
+          anchors.fill: parent
+          clip: true
+
+          property real phase: 0
+          // Loudest live peak among the header player's playback
+          // streams (real PipeWire levels when a stream could be
+          // matched; the bar pattern still animates decoratively,
+          // scaled by this energy). Instantaneous peaks of mastered
+          // music sit at ~1.0 constantly, so energy follows a musical
+          // envelope instead: instant attack, ~0.3s decay — quiet
+          // passages read low, loud ones tall. Paused always settles.
+          property real peakLevel: 0
+          property real smoothedLevel: 0
+          readonly property bool hasLiveNode: peakMonitors.count > 0
+          property real energy: root.media && root.media.isPlaying
+            ? (hasLiveNode ? Math.min(1, smoothedLevel * 1.45) : 1) : 0
+
+          Behavior on energy {
+            NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic }
+          }
+
+          function recomputePeak() {
+            var level = 0
+            for (var i = 0; i < peakMonitors.count; i++) {
+              var mon = peakMonitors.itemAt(i)
+              if (mon) level = Math.max(level, mon.peak || 0)
+            }
+            peakLevel = level
+            if (level > smoothedLevel) smoothedLevel = level
+          }
+
+          Timer {
+            interval: 33
+            repeat: true
+            running: waveBg.visible && popup.visible && !Style.reduceMotion
+            onTriggered: {
+              waveBg.phase += 0.2
+              waveBg.smoothedLevel *= 0.92
+            }
+          }
+
+          Repeater {
+            id: peakMonitors
+            model: root.service ? root.service.playbackNodesForPlayer(root.media) : []
+            onCountChanged: waveBg.recomputePeak()
+
+            Item {
+              required property var modelData
+              property alias peak: mon.peak
+
+              PwNodePeakMonitor {
+                id: mon
+                node: modelData
+                enabled: waveBg.visible && popup.visible
+                onPeakChanged: waveBg.recomputePeak()
+              }
+            }
+          }
+
+          Repeater {
+            model: Math.max(9, Math.floor(waveBg.width / (Style.space(4) + Style.space(3))))
+
+            Rectangle {
+              required property int index
+              width: Style.space(4)
+              radius: width / 2
+              color: Commons.Color.accent
+              opacity: 0.20
+              x: index * (Style.space(4) + Style.space(3))
+              y: waveBg.height - height
+              height: waveBg.height * (0.10 + 0.85 * waveBg.energy
+                * Math.abs(Math.sin(waveBg.phase * (1 + index * 0.07) + index * 0.9)))
+            }
+          }
+        }
+
+        Column {
+          id: headerColumn
+          width: parent.width
+          spacing: Style.space(8)
 
         Row {
           spacing: Style.space(12)
@@ -680,6 +769,7 @@ BarWidget {
               font.family: root.fontFam
               font.pixelSize: Style.font.displayLarge
             }
+
           }
 
           Column {
@@ -864,6 +954,7 @@ BarWidget {
           color: Qt.darker(Commons.Color.popups.text, 1.35)
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
+        }
         }
       }
 

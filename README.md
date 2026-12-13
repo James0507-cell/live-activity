@@ -15,7 +15,11 @@ microphone/camera/recording add their glyphs to the same pill, after a
 divider.
 
 Left-click the badge for the player sheet: the active player in full
-(art, state chip, transport), then every other running player as its own
+(art, state chip, transport, and a sound-wave background driven by
+the player's real PipeWire peak levels when its stream can be
+matched — desktop apps by name, browser tabs by browser group,
+falling back to a decorative animation otherwise), then every other
+running player as its own
 row with its own transport controls — click a row to follow that player
 in the header — plus the apps using the microphone/camera and a stop
 button for a recording.
