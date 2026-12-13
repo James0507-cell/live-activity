@@ -860,7 +860,11 @@ BarWidget {
           LayoutMirroring.enabled: false
           LayoutMirroring.childrenInherit: true
 
+          // Vertically centered: the play button is taller (larger
+          // icon), and an unanchored Row child would top-align the
+          // shorter prev/next buttons, leaving play sitting lower.
           Button {
+            anchors.verticalCenter: parent.verticalCenter
             iconText: "󰒮"
             foreground: Commons.Color.popups.text
             horizontalPadding: Style.spacing.controlPaddingX
@@ -871,6 +875,7 @@ BarWidget {
           }
 
           Button {
+            anchors.verticalCenter: parent.verticalCenter
             iconText: root.media && root.media.isPlaying ? "󰏤" : "󰐊"
             foreground: Commons.Color.popups.text
             horizontalPadding: Style.spacing.panelGap
@@ -883,6 +888,7 @@ BarWidget {
           }
 
           Button {
+            anchors.verticalCenter: parent.verticalCenter
             iconText: "󰒭"
             foreground: Commons.Color.popups.text
             horizontalPadding: Style.spacing.controlPaddingX
@@ -902,6 +908,7 @@ BarWidget {
           spacing: Style.space(6)
 
           Button {
+            anchors.verticalCenter: parent.verticalCenter
             text: root.service && root.service.micMuted
               ? strings.t("activity.unmuteMic") : strings.t("activity.muteMic")
             foreground: Commons.Color.popups.text
@@ -912,6 +919,7 @@ BarWidget {
           }
 
           Button {
+            anchors.verticalCenter: parent.verticalCenter
             iconText: "󰄀"
             text: strings.t("activity.toggleCamera")
             foreground: Commons.Color.popups.text
