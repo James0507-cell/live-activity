@@ -412,6 +412,28 @@ function isCallTab(player) {
     || /\bwebex\b/.test(title)
 }
 
+// --- PWA window inference ----------------------------------------------------
+// A Chromium-table browser running as an app window (the Spotify web
+// app, a YouTube PWA, …) exposes ONE aggregated MPRIS player whose
+// identity is just "Chromium" — the site it serves is invisible in
+// MPRIS metadata. But its window class embeds the site
+// (chrome-open.spotify.com__-Default) and the MPRIS bus name suffix
+// is the browser process pid (org.mpris.MediaPlayer2.chromium.
+// instance146420), which matches the window's pid. That lets the
+// service label such a source by its site ("Spotify") and show the
+// site's favicon instead of the browser logo.
+
+function instancePidFromKey(key) {
+  var matched = String(key || "").match(/instance(\d+)$/)
+  return matched ? parseInt(matched[1], 10) : 0
+}
+
+function pwaHostnameForWindowClass(cls) {
+  var matched = sanitizeText(cls, 200).toLowerCase().match(/^chrome-(.+?)__/)
+  if (!matched) return ""
+  return normalizeHostname(matched[1])
+}
+
 // --- tracking allow/block rules -------------------------------------------
 // User-configured privacy lists (widget settings): comma-separated
 // hostnames for browser tabs, app names for MPRIS players. Matching
@@ -571,6 +593,8 @@ if (typeof module !== "undefined") {
     hostMatchesRules: hostMatchesRules,
     tabTrackingAllowed: tabTrackingAllowed,
     appTrackingAllowed: appTrackingAllowed,
+    instancePidFromKey: instancePidFromKey,
+    pwaHostnameForWindowClass: pwaHostnameForWindowClass,
     isMicCaptureStream: isMicCaptureStream,
     micStreamState: micStreamState,
     micEffectiveLive: micEffectiveLive,

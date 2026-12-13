@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
@@ -34,12 +35,29 @@ Item {
   readonly property var players: Mpris.players ? Mpris.players.values : []
   readonly property var nodes: Pipewire.nodes ? Pipewire.nodes.values : []
   readonly property var linkGroups: Pipewire.linkGroups ? Pipewire.linkGroups.values : []
+  readonly property var hyprToplevels: Hyprland.toplevels ? Hyprland.toplevels.values : []
 
   // --- media (MPRIS) ---
 
+  // Hostname of the PWA window owned by `pid`, if any (its window
+  // class embeds the site, e.g. chrome-open.spotify.com__-Default).
+  function pwaHostnameForPid(pid) {
+    if (!pid) return ""
+    var windows = hyprToplevels || []
+    for (var i = 0; i < windows.length; i++) {
+      var top = windows[i]
+      if (!top) continue
+      var ipc = top.lastIpcObject || {}
+      if (Number(ipc.pid) !== pid) continue
+      var host = ActivityModel.pwaHostnameForWindowClass(top.appId || ipc.class || "")
+      if (host !== "") return host
+    }
+    return ""
+  }
+
   function snapshotPlayer(player) {
     if (!player) return null
-    return {
+    var snap = {
       key: ActivityModel.playerKey(player),
       title: ActivityModel.sanitizeText(player.trackTitle, 80),
       artist: ActivityModel.sanitizeText(player.trackArtist, 60),
@@ -55,6 +73,20 @@ Item {
       canGoNext: !!player.canGoNext,
       canGoPrevious: !!player.canGoPrevious
     }
+    // Browser app windows (Spotify web app etc.) aggregate into the
+    // browser's MPRIS identity ("Chromium"); relabel by site via the
+    // window whose pid matches the MPRIS instance suffix, and badge
+    // with the site's favicon. iconName stays the browser's so source
+    // classification/deduping are unaffected.
+    if (ActivityModel.isBrowserPlayer(snap)) {
+      var pid = ActivityModel.instancePidFromKey(snap.key)
+      var host = pid ? pwaHostnameForPid(pid) : ""
+      if (host !== "") {
+        snap.appLabel = ActivityModel.siteLabelForHostname(host) || snap.appLabel
+        snap.iconUrl = "https://" + host + "/favicon.ico"
+      }
+    }
+    return snap
   }
 
   function buildSourcePlayers() {

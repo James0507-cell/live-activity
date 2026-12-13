@@ -326,6 +326,16 @@ test("appTrackingAllowed matches label or icon name exactly", () => {
   assert.equal(M.appTrackingAllowed(null, [], []), false)
 })
 
+test("pwaHostnameForWindowClass and instancePidFromKey identify app windows", () => {
+  assert.equal(M.pwaHostnameForWindowClass("chrome-open.spotify.com__-Default"), "open.spotify.com")
+  assert.equal(M.pwaHostnameForWindowClass("chrome-www.youtube.com__-Default"), "youtube.com")
+  assert.equal(M.pwaHostnameForWindowClass("google-chrome"), "")
+  assert.equal(M.pwaHostnameForWindowClass("firefox"), "")
+  assert.equal(M.instancePidFromKey("org.mpris.MediaPlayer2.chromium.instance146420"), 146420)
+  assert.equal(M.instancePidFromKey("org.mpris.MediaPlayer2.spotify"), 0)
+  assert.equal(M.instancePidFromKey(""), 0)
+})
+
 test("rawStreamLabel prefers the application name property", () => {
   const node = {
     ready: true,
