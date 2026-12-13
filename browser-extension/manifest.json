@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Live Activity Tabs",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "description": "Reports this tab's playing/paused media, title, YouTube video id (for thumbnails), and site icon to the Live Activity bar badge, and executes its transport commands.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4XZwYxJTeKaw5uTyvxmwCoyIHWjaObTbijK5Ah2SjPCO2cFB69TVpv5MRNixtgC1yc44zVE1Hj2bcM8qS5Ek1PN6VEqbhpsyZyZZqBOPcsJ03qwKUgVBo9US3O8bHPgzLAXIi/BliZ577rOoSLrU7hr6d5IUQlysLWBWrM3Z7N3dBl2OssmNDpSBmNngWC0Nox6szIC1u39BmFtIkdjoG8mKYRQzQP41jsoBU32mvddYZT4EnmEoIsMKwDaO6o7qHaiin8jhBBkz3vvHOB1BrXhd2g3DGnRr/xJO4pErZ0xWjo8UTCRMiUlgxvsj5OEgutGXLzrw0sL9+WdocynQaQIDAQAB",
   "permissions": [

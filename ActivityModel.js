@@ -202,22 +202,57 @@ function siteLabelForHostname(hostname) {
   return label ? label.charAt(0).toUpperCase() + label.slice(1) : host
 }
 
+function browserKindOfSource(source) {
+  if (!source) return ""
+  var identity = String(source.iconName || "").toLowerCase() + " "
+    + String(source.appLabel || "").toLowerCase() + " "
+    + String(source.key || "").toLowerCase()
+  if (identity.indexOf("brave") !== -1) return "brave"
+  if (identity.indexOf("edge") !== -1) return "edge"
+  if (identity.indexOf("vivaldi") !== -1) return "vivaldi"
+  if (identity.indexOf("opera") !== -1) return "opera"
+  if (identity.indexOf("chromium") !== -1) return "chromium"
+  if (identity.indexOf("chrome") !== -1) return "google-chrome"
+  return ""
+}
+
 // The player list the badge and sheet show. Browsers expose one MPRIS
 // player per browser process no matter how many tabs play, so when the
-// browser companion has reported tabs, they replace the browser's MPRIS
-// source (one entry per tab); every other player passes through.
+// browser companion has reported tabs, they replace that browser's
+// MPRIS source (one entry per tab) — but ONLY that browser's: a
+// browser without the companion (e.g. the Chromium Spotify app) keeps
+// its aggregated source, or its music vanishes whenever any other
+// browser reports tabs. Tabs carry the browser kind the extension
+// detected; tabs from older extensions without it fall back to
+// title+artist matching against the source metadata.
 function buildDisplayPlayers(sources, tabs) {
   var list = Array.isArray(sources) ? sources : []
   var tabList = Array.isArray(tabs) ? tabs : []
   if (tabList.length === 0) return list.slice()
-  // Companion tabs replace the browser's aggregated MPRIS source(s)
-  // when present — and stand on their own when the browser has no
-  // MPRIS source at all (e.g. only a Teams meeting open, which sets
-  // no MediaSession the browser aggregates). Dropping them in that
-  // case made live call tabs vanish from the badge.
   var out = []
   for (var j = 0; j < list.length; j++) {
-    if (!isBrowserPlayer(list[j])) out.push(list[j])
+    var source = list[j]
+    if (!source || !isBrowserPlayer(source)) { out.push(source); continue }
+    var kind = browserKindOfSource(source)
+    var covered = false
+    if (kind !== "") {
+      for (var t = 0; t < tabList.length && !covered; t++) {
+        if (tabList[t] && tabList[t].browser === kind) covered = true
+      }
+    }
+    if (!covered) {
+      var wantedTitle = normalizeForMatch(source.title)
+      var wantedArtist = normalizeForMatch(source.artist)
+      for (var u = 0; u < tabList.length && !covered; u++) {
+        var tab = tabList[u]
+        if (!tab || tab.browser) continue
+        if (wantedTitle === "" || normalizeForMatch(tab.title) !== wantedTitle) continue
+        var tabArtist = normalizeForMatch(tab.artist)
+        if (wantedArtist !== "" && tabArtist !== "" && tabArtist !== wantedArtist) continue
+        covered = true
+      }
+    }
+    if (!covered) out.push(source)
   }
   return out.concat(tabList)
 }
@@ -518,6 +553,7 @@ if (typeof module !== "undefined") {
     selectActiveSourceKey: selectActiveSourceKey,
     uniquePlayerLogos: uniquePlayerLogos,
     isBrowserPlayer: isBrowserPlayer,
+    browserKindOfSource: browserKindOfSource,
     siteLabelForHostname: siteLabelForHostname,
     buildDisplayPlayers: buildDisplayPlayers,
     trackLabel: trackLabel,

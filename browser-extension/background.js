@@ -5,6 +5,29 @@
 const HOST = "james0507.activity";
 const sessionByTab = new Map();
 
+// Which Chromium-family browser this extension runs in, derived from
+// the UA brands (Chromium's UA also contains "Chrome/", so brands are
+// the reliable signal). The shell uses it to replace only THIS
+// browser's aggregated MPRIS source with its tabs — other browsers'
+// sources (e.g. a Chromium Spotify app window with no companion)
+// must survive.
+const BROWSER_KIND = (() => {
+  try {
+    const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+    const names = brands.map((b) => String(b.brand || "").toLowerCase());
+    if (names.some((n) => n.includes("brave"))) return "brave";
+    if (names.some((n) => n.includes("microsoft edge"))) return "edge";
+    if (names.some((n) => n.includes("vivaldi"))) return "vivaldi";
+    if (names.some((n) => n.includes("opera"))) return "opera";
+    if (names.some((n) => n.includes("google chrome"))) return "google-chrome";
+    if (names.some((n) => n.includes("chromium"))) return "chromium";
+  } catch (e) { /* fall through to UA sniffing */ }
+  const ua = navigator.userAgent || "";
+  if (ua.includes("Edg/")) return "edge";
+  if (ua.includes("OPR/")) return "opera";
+  return "chromium";
+})();
+
 // Fallback video-id extraction from the sender tab's URL, for pages
 // whose content script reported before YouTube set its MediaSession
 // artwork (the bridge also derives the id from the artwork path).
@@ -230,6 +253,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!payload.videoId && sender && sender.tab && sender.tab.url) {
     payload.videoId = videoIdFromUrl(sender.tab.url);
   }
+  if (!payload.browser) payload.browser = BROWSER_KIND;
   const finish = (promise) => promise.then((response) => {
     sendResponse({ ok: Boolean(response && response.ok) });
     // Fallback-path replies carry queued commands for this report;

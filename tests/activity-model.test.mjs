@@ -151,8 +151,10 @@ test("buildDisplayPlayers swaps browser MPRIS sources for companion tabs", () =>
     { key: "tab:1", isTab: true, appLabel: "YouTube", title: "Video A" },
     { key: "tab:2", isTab: true, appLabel: "YouTube", title: "Video B" }
   ]
+  // Legacy tabs (no browser kind) with no title match to the Chrome
+  // source: the source is kept alongside the tabs, not dropped.
   assert.deepEqual(M.buildDisplayPlayers([chrome, spotify], tabs).map(p => p.key),
-    ["s1", "tab:1", "tab:2"])
+    ["c1", "s1", "tab:1", "tab:2"])
   // No tabs reported: MPRIS list passes through untouched.
   assert.deepEqual(M.buildDisplayPlayers([chrome, spotify], []).map(p => p.key),
     ["c1", "s1"])
@@ -161,6 +163,30 @@ test("buildDisplayPlayers swaps browser MPRIS sources for companion tabs", () =>
   assert.deepEqual(M.buildDisplayPlayers([spotify], tabs).map(p => p.key),
     ["s1", "tab:1", "tab:2"])
   assert.deepEqual(M.buildDisplayPlayers([], tabs).map(p => p.key), ["tab:1", "tab:2"])
+})
+
+test("buildDisplayPlayers replaces only the matching browser's source", () => {
+  const chromium = { key: "ch1", appLabel: "Chromium", iconName: "chromium", title: "Spotify Song", artist: "Artist" }
+  const chrome = { key: "c1", appLabel: "Chrome", iconName: "google-chrome", title: "Video A", artist: "" }
+  const chromeTabs = [
+    { key: "tab:1", isTab: true, appLabel: "YouTube", title: "Video A", browser: "google-chrome" }
+  ]
+  // Chrome tabs replace the Chrome source; the Chromium (Spotify app)
+  // source survives because no Chromium tabs were reported.
+  assert.deepEqual(M.buildDisplayPlayers([chromium, chrome], chromeTabs).map(p => p.key),
+    ["ch1", "tab:1"])
+  // Legacy tab without browser kind: title match still replaces.
+  const legacy = [{ key: "tab:9", isTab: true, title: "Video A", artist: "" }]
+  assert.deepEqual(M.buildDisplayPlayers([chrome], legacy).map(p => p.key), ["tab:9"])
+  // Firefox has no companion kind: its aggregated source is never
+  // replaced by another browser's tabs.
+  const firefox = { key: "f1", appLabel: "Firefox", iconName: "firefox", title: "Video A" }
+  assert.deepEqual(M.buildDisplayPlayers([firefox], chromeTabs).map(p => p.key),
+    ["f1", "tab:1"])
+  assert.equal(M.browserKindOfSource(chrome), "google-chrome")
+  assert.equal(M.browserKindOfSource(chromium), "chromium")
+  assert.equal(M.browserKindOfSource(firefox), "")
+  assert.equal(M.browserKindOfSource({ appLabel: "Brave", iconName: "brave-browser" }), "brave")
 })
 
 test("trackLabel joins title and artist, sanitized", () => {

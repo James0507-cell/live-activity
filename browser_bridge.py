@@ -242,6 +242,10 @@ def merge(message):
             "canPrev": message.get("canPrev") is True,
             "canCamera": message.get("canCamera") is True,
             "viewed": message.get("viewed") is True,
+            "browser": clean(message.get("browser"), 32).lower()
+                       if clean(message.get("browser"), 32).lower() in
+                       ("google-chrome", "chromium", "brave", "edge", "vivaldi", "opera")
+                       else "",
             # Detection diagnostics (media-search counters), kept so
             # "why isn't this tab detected" is answerable from
             # tabs.json. Numbers only, clamped.

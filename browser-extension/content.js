@@ -13,8 +13,8 @@
   // failing), and the background worker re-injects this file into
   // those tabs via chrome.scripting — the version check lets the new
   // copy take over instead of being kept out by the orphan's flag.
-  if (window.__liveActivityTabReporter === "1.14.0") return;
-  window.__liveActivityTabReporter = "1.14.0";
+  if (window.__liveActivityTabReporter === "1.15.0") return;
+  window.__liveActivityTabReporter = "1.15.0";
 
   let sessionId = null;
   try {

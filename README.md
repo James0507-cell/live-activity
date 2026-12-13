@@ -235,8 +235,12 @@ social apps as top-level pages (Facebook, Instagram, TikTok,
 Bluesky, Reddit's own player): play/pause works wherever the tab has
 a media element or a site Play button.
 Reported tabs form one pool across
-browsers, so companion tabs from Chrome and Chromium merge together and
-replace both browsers' MPRIS sources. The extension must be loaded
+browsers, but each tab carries the browser kind the extension
+detected, and tabs replace only *that* browser's aggregated MPRIS
+source (older tabs without a kind fall back to title matching). A
+browser without the companion — e.g. the Chromium Spotify app window
+— keeps its aggregated source listed alongside other browsers' tabs.
+The extension must be loaded
 separately in each browser profile (a Chromium `--app` window such as
 the Spotify web app reports nothing until it is). Uninstall:
 `bin/install-browser-companion.sh --uninstall`, then remove the

@@ -197,6 +197,7 @@ Item {
         album: "",
         appLabel: ActivityModel.siteLabelForHostname(entry.hostname) || "Browser",
         hostname: ActivityModel.sanitizeText(entry.hostname, 80).toLowerCase(),
+        browser: ActivityModel.sanitizeText(entry.browser, 32).toLowerCase(),
         iconName: "",
         iconUrl: sanitizeUrl(entry.faviconUrl),
         artUrl: tabArt,

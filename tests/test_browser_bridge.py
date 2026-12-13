@@ -76,11 +76,13 @@ class BridgeTestCase(unittest.TestCase):
 
     def test_capabilities_pass_through_only_when_reported(self):
         entry = self.report(canPlay=True, canNext=True, canCamera=True, viewed=True,
+                            browser="Google-Chrome",
                             dbg={"nodes": 12345, "light": 2, "deep": "bogus"})
         self.assertTrue(entry["canPlay"])
         self.assertTrue(entry["canNext"])
         self.assertTrue(entry["canCamera"])
         self.assertTrue(entry["viewed"])
+        self.assertEqual(entry["browser"], "google-chrome")
         self.assertFalse(entry["canPrev"])
         self.assertEqual(entry["dbg"], {"nodes": 12345, "light": 2, "deep": 0})
         self.report(sessionId="sess2", title="Other")
