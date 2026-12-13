@@ -1212,26 +1212,32 @@ BarWidget {
               }
             }
 
-            Row {
+            // Anchored (not Row-laid-out) so the button group's right
+            // edge aligns across rows structurally: call and media
+            // controls both pin to the right margin, texts stretch
+            // between tile and buttons.
+            Item {
               anchors.left: parent.left
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
               anchors.leftMargin: sourceRowBorderLeft + Style.space(7)
               anchors.rightMargin: sourceRowBorderLeft + Style.space(7)
-              spacing: Style.space(10)
+              height: parent.height
 
               PlayerTile {
+                id: playerTileInst
+                anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 player: playerRow.modelData
                 opacity: playerRow.modelData.isPlaying ? 1 : 0.55
               }
 
               Column {
+                anchors.left: playerTileInst.right
+                anchors.leftMargin: Style.space(10)
+                anchors.right: btnGroup.left
+                anchors.rightMargin: Style.space(10)
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - Style.space(38)
-                  - (playerRow.showTransport
-                    ? (ActivityModel.isCallTab(playerRow.modelData) ? Style.space(60) : Style.space(84))
-                    : 0) - Style.space(20)
                 spacing: Style.space(1)
 
                 Text {
@@ -1259,10 +1265,17 @@ BarWidget {
                 }
               }
 
+              Item {
+                id: btnGroup
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: callBtnRow.visible ? callBtnRow.implicitWidth : mediaBtnRow.implicitWidth
+                height: callBtnRow.visible ? callBtnRow.implicitHeight : mediaBtnRow.implicitHeight
+
               // Call tabs get mic (system) + camera (this tab) controls
               // in place of media transport.
               Row {
-                anchors.verticalCenter: parent.verticalCenter
+                id: callBtnRow
                 spacing: Style.space(2)
                 visible: playerRow.showTransport && ActivityModel.isCallTab(playerRow.modelData)
                 LayoutMirroring.enabled: false
@@ -1293,7 +1306,7 @@ BarWidget {
               }
 
               Row {
-                anchors.verticalCenter: parent.verticalCenter
+                id: mediaBtnRow
                 spacing: Style.space(2)
                 visible: playerRow.showTransport && !ActivityModel.isCallTab(playerRow.modelData)
                 LayoutMirroring.enabled: false
@@ -1329,6 +1342,7 @@ BarWidget {
                   opacity: enabled ? 1.0 : 0.35
                   onClicked: if (root.service) root.service.mediaAction("next", playerRow.modelData.key)
                 }
+              }
               }
             }
 

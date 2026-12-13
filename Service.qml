@@ -469,7 +469,10 @@ Item {
   // tabs match by browser kind (their streams share identical props,
   // so this is the browser's whole stream group — the loudest live
   // one drives the wave); desktop players match by application name.
-  property var _peakNodesCache: []
+  // Holder object: mutating .list does not notify, so the BarWidget
+  // Repeater model binding that reads via playbackNodesForPlayer
+  // cannot loop on cache writes.
+  property var _peakCacheHolder: ({ list: [] })
 
   function playbackNodesForPlayer(snap) {
     if (!snap) return []
@@ -481,7 +484,7 @@ Item {
     // unchanged: BarWidget binds this as a Repeater model, and a fresh
     // array identity every refresh would recreate the peak monitors
     // before they can lock onto their streams (peak stuck at 0).
-    var cached = _peakNodesCache
+    var cached = _peakCacheHolder.list
     if (cached.length === out.length) {
       var same = true
       for (var j = 0; j < out.length; j++) {
@@ -489,7 +492,7 @@ Item {
       }
       if (same) return cached
     }
-    _peakNodesCache = out
+    _peakCacheHolder.list = out
     return out
   }
 
