@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "james0507.activity",
+  "name": "Live Activity",
+  "version": "1.1.0",
+  "author": "James0507",
+  "description": "Bar badge for playing media, live microphone/camera, and screen recording",
+  "kinds": ["service", "bar-widget"],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Live Activity",
+    "description": "Hidden while idle. Shows a badge while music/video plays, a microphone or camera is in use, or the screen is recording; click for details and controls.",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "centerBegin",
+    "defaults": {
+      "showMedia": true,
+      "showPaused": true,
+      "showMicrophone": true,
+      "showCamera": true,
+      "showScreenRecording": true,
+      "showTrackLabel": false,
+      "maxPlayerLogos": 3,
+      "trackBrowserTabs": true,
+      "blockedSites": "",
+      "allowedSites": "",
+      "blockedApps": "",
+      "allowedApps": ""
+    },
+    "schema": [
+      {
+        "key": "showMedia",
+        "type": "boolean",
+        "label": "Media playback",
+        "description": "Badge while a music or video player has a track",
+        "defaultValue": true
+      },
+      {
+        "key": "showPaused",
+        "type": "boolean",
+        "label": "Paused media",
+        "description": "Keep the badge (dimmed) for a paused player with a track",
+        "defaultValue": true
+      },
+      {
+        "key": "showMicrophone",
+        "type": "boolean",
+        "label": "Microphone",
+        "description": "Badge while an app holds a microphone capture stream",
+        "defaultValue": true
+      },
+      {
+        "key": "showCamera",
+        "type": "boolean",
+        "label": "Camera",
+        "description": "Badge while an app is linked to a PipeWire camera source",
+        "defaultValue": true
+      },
+      {
+        "key": "showScreenRecording",
+        "type": "boolean",
+        "label": "Screen recording",
+        "description": "Badge while omarchy-capture-screenrecording is recording",
+        "defaultValue": true
+      },
+      {
+        "key": "showTrackLabel",
+        "type": "boolean",
+        "label": "Track label",
+        "description": "Show the track title and artist beside the badge icons",
+        "defaultValue": false
+      },
+      {
+        "key": "maxPlayerLogos",
+        "type": "integer",
+        "label": "Maximum player logos",
+        "description": "App logos stacked in the badge before the overflow count",
+        "defaultValue": 3,
+        "min": 1,
+        "max": 5,
+        "step": 1
+      },
+      {
+        "key": "trackBrowserTabs",
+        "type": "boolean",
+        "label": "Browser tab tracking",
+        "description": "Show companion-extension browser tabs (YouTube, Teams, …) instead of the browser's aggregated player",
+        "defaultValue": true
+      },
+      {
+        "key": "blockedSites",
+        "type": "string",
+        "label": "Blocked websites",
+        "description": "Comma-separated hostnames never tracked (e.g. x.com, facebook.com). Subdomains included; wins over allowed websites.",
+        "defaultValue": ""
+      },
+      {
+        "key": "allowedSites",
+        "type": "string",
+        "label": "Allowed websites only",
+        "description": "Comma-separated hostnames; when set, only these websites' tabs are tracked",
+        "defaultValue": ""
+      },
+      {
+        "key": "blockedApps",
+        "type": "string",
+        "label": "Blocked apps",
+        "description": "Comma-separated app names never tracked (e.g. Spotify, mpv). Matches the app label or icon name; wins over allowed apps.",
+        "defaultValue": ""
+      },
+      {
+        "key": "allowedApps",
+        "type": "string",
+        "label": "Allowed apps only",
+        "description": "Comma-separated app names; when set, only these apps are tracked",
+        "defaultValue": ""
+      }
+    ]
+  }
+}
