@@ -246,7 +246,8 @@ Item {
         canTogglePlaying: entry.canPlay === true,
         canGoNext: entry.canNext === true,
         canGoPrevious: entry.canPrev === true,
-        canToggleCamera: entry.canCamera === true
+        canToggleCamera: entry.canCamera === true,
+        cameraOn: entry.cameraOn === true ? true : (entry.cameraOn === false ? false : null)
       })
     }
     out.sort(function(a, b) {

@@ -909,22 +909,25 @@ BarWidget {
 
           Button {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.service && root.service.micMuted
+            iconText: root.service && root.service.micMuted ? "󰍭" : "󰍬"
+            tooltipText: root.service && root.service.micMuted
               ? strings.t("activity.unmuteMic") : strings.t("activity.muteMic")
             foreground: Commons.Color.popups.text
-            horizontalPadding: Style.spacing.controlPaddingX
+            horizontalPadding: Style.spacing.panelGap
             verticalPadding: Style.spacing.controlPaddingY
+            iconSize: Style.font.iconLarge
             enabled: root.service !== null
             onClicked: if (root.service) root.service.toggleMicMute()
           }
 
           Button {
             anchors.verticalCenter: parent.verticalCenter
-            iconText: "󰄀"
-            text: strings.t("activity.toggleCamera")
+            iconText: root.transportSource && root.transportSource.cameraOn === false ? "󰕨" : "󰄀"
+            tooltipText: strings.t("activity.toggleCamera")
             foreground: Commons.Color.popups.text
-            horizontalPadding: Style.spacing.controlPaddingX
+            horizontalPadding: Style.spacing.panelGap
             verticalPadding: Style.spacing.controlPaddingY
+            iconSize: Style.font.iconLarge
             enabled: root.service !== null && root.transportSource !== null
               && root.transportSource.canToggleCamera === true
             opacity: enabled ? 1.0 : 0.4
@@ -1267,7 +1270,7 @@ BarWidget {
                 }
 
                 Button {
-                  iconText: "󰄀"
+                  iconText: playerRow.modelData.cameraOn === false ? "󰕨" : "󰄀"
                   tooltipText: strings.t("activity.toggleCamera")
                   foreground: Commons.Color.popups.text
                   horizontalPadding: Style.space(5)

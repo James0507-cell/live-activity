@@ -241,6 +241,8 @@ def merge(message):
             "canNext": message.get("canNext") is True,
             "canPrev": message.get("canPrev") is True,
             "canCamera": message.get("canCamera") is True,
+            "cameraOn": message.get("cameraOn") if isinstance(message.get("cameraOn"), bool) else None,
+            "dbgCam": clean(message.get("dbgCam"), 160),
             "viewed": message.get("viewed") is True,
             "browser": clean(message.get("browser"), 32).lower()
                        if clean(message.get("browser"), 32).lower() in

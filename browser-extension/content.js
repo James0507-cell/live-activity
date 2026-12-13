@@ -13,8 +13,8 @@
   // failing), and the background worker re-injects this file into
   // those tabs via chrome.scripting — the version check lets the new
   // copy take over instead of being kept out by the orphan's flag.
-  if (window.__liveActivityTabReporter === "1.15.0") return;
-  window.__liveActivityTabReporter = "1.15.0";
+  if (window.__liveActivityTabReporter === "1.19.0") return;
+  window.__liveActivityTabReporter = "1.19.0";
 
   let sessionId = null;
   try {
@@ -122,6 +122,50 @@
 
   const cameraButton = () => labeledButton(
     /turn (on|off) (your )?(camera|video)|start (camera|video)|stop (camera|video)|camera (on|off)|video (on|off)/);
+
+  // On/off state of that button (null when the site doesn't say):
+  // aria-pressed (on the button or a descendant) wins, then the
+  // action/state the label offers — "Turn off camera" means it is
+  // currently on, "Turn on camera" means off; state-named labels
+  // ("Camera off") mean the state itself.
+  const cameraStateOf = (button) => {
+    if (!button) return null;
+    // Only the button's own aria-pressed is authoritative — a
+    // descendant toggle's pressed state is unrelated (observed
+    // inverting Teams, whose label logic must win instead).
+    const pressed = button.getAttribute("aria-pressed");
+    if (pressed === "true") return true;
+    if (pressed === "false") return false;
+    const texts = [buttonLabel(button), (button.textContent || "").trim().toLowerCase().slice(0, 60)];
+    button.querySelectorAll("[aria-label], [title]").forEach((el) => {
+      texts.push(((el.getAttribute("aria-label") || el.getAttribute("title") || "")).toLowerCase());
+    });
+    const joined = texts.join(" ");
+    // Action-oriented labels first ("Turn off camera" /
+    // "Turn camera off" = currently on; "Turn on …" = currently off),
+    // then state-named ones ("Camera off").
+    if (/turn (?:\w+\s+)?off|stop/.test(joined)) return true;
+    if (/turn (?:\w+\s+)?on|start/.test(joined)) return false;
+    if (/\bcamera on\b|\bvideo on\b/.test(joined)) return true;
+    if (/\bcamera off\b|\bvideo off\b/.test(joined)) return false;
+    return null;
+  };
+
+  // Diagnostic snapshot of the camera button's identifying attrs,
+  // reported (sanitized, truncated) so state-detection gaps are
+  // answerable from tabs.json instead of guessing at site DOM.
+  const cameraButtonDebug = (button) => {
+    if (!button) return "";
+    const parts = [
+      "aria=" + (button.getAttribute("aria-label") || ""),
+      "pressed=" + (button.getAttribute("aria-pressed") || ""),
+      "title=" + (button.getAttribute("title") || ""),
+      "text=" + (button.textContent || "").trim().slice(0, 40),
+      "cls=" + String(button.className && button.className.baseVal !== undefined
+        ? button.className.baseVal : button.className || "").slice(0, 60)
+    ];
+    return parts.join(" ").replace(/\s+/g, " ").trim().slice(0, 160);
+  };
 
   const clickLabeled = (exact) => {
     const button = labeledButton(new RegExp("^" + exact + "$"));
@@ -243,6 +287,8 @@
       canNext: hasNextButton,
       canPrev: hasPrevButton,
       canCamera: !!camBtn,
+      cameraOn: camBtn ? cameraStateOf(camBtn) : null,
+      dbgCam: camBtn ? cameraButtonDebug(camBtn) : "",
       viewed,
       dbg: { nodes: deepStats.visited, light: deepStats.light, deep: elements.length }
     };
